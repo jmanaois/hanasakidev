@@ -52,11 +52,16 @@ function card(item) {
   const article = el('article', 'store-item');
   const media = el('div', 'store-media');
   if (item.image) {
+    const button = el('button', 'store-media-button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `view ${item.name} full size`);
     const img = el('img');
     img.src = item.image;
     img.alt = item.name;
     img.loading = 'lazy';
-    media.append(img);
+    button.append(img);
+    button.addEventListener('click', () => openViewer(item, button));
+    media.append(button);
   } else {
     const img = el('img', 'store-placeholder');
     img.src = '/assets/blossom.svg';
@@ -152,11 +157,25 @@ async function load() {
   }
 }
 
-document.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
-dialog.addEventListener('click', event => {
-  const bounds = dialog.getBoundingClientRect();
-  if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
-});
-dialog.addEventListener('close', () => previousFocus?.focus());
+const viewer = document.querySelector('.store-viewer');
+let viewerOpener = null;
+
+function openViewer(item, opener) {
+  viewerOpener = opener;
+  const img = viewer.querySelector('img');
+  img.src = item.image;
+  img.alt = item.name;
+  viewer.querySelector('figcaption').textContent = item.description ? `${item.name} — ${item.description}` : item.name;
+  viewer.showModal();
+}
+
+for (const [modal, onClose] of [[dialog, () => previousFocus?.focus()], [viewer, () => viewerOpener?.focus()]]) {
+  modal.querySelector('.close-dialog').addEventListener('click', () => modal.close());
+  modal.addEventListener('click', event => {
+    const bounds = modal.getBoundingClientRect();
+    if (event.target === modal && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) modal.close();
+  });
+  modal.addEventListener('close', onClose);
+}
 document.querySelector('#year').textContent = new Date().getFullYear();
 load();
