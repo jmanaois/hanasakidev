@@ -3,6 +3,7 @@
 // id:          stable slug; requests are stored against it, so don't rename once live
 // price:       display price in USD (whole dollars or cents, e.g. 45 or 12.5)
 // image:       optional path under public/, e.g. /assets/store/my-item.webp
+// artist:      optional { name, url }; shown as a linked "art by …" line
 // note:        optional smaller text under the description
 // target:      group-buy goal in total units; omit for a plain "request to buy" item
 // stock:       optional cap on total units requested; the form closes when it is reached
@@ -10,6 +11,13 @@
 // options:     optional variants (color, size, …); the buyer must pick one
 // closes:      optional last day to request, YYYY-MM-DD (Pacific time, end of day)
 // status:      'open' | 'closed' | 'hidden'
+
+const artists = {
+  malvar: { name: 'malvar', url: 'https://x.com/malvar0_0' },
+  leemook: { name: 'leemook chan', url: 'https://x.com/LeeMook01' },
+  vsentong: { name: 'vsentong', url: 'https://x.com/vsentong' },
+  reo: { name: 'reo', url: 'https://x.com/reoviae' },
+};
 
 // Shown under every deskmat.
 const atCost = "sold at cost: these are extra mats from a production run, and the artist has given permission to sell them at zero profit. no money is made from the art. if you post your mat on social media, please credit the artist.";
@@ -19,7 +27,8 @@ export const items = [
     id: 'autofister-deskmat',
     image: '/assets/store/autofister-deskmat.webp',
     name: 'autofister deskmat',
-    description: '900 × 400 × 4 mm, rough-textured surface. art by malvar.',
+    description: '900 × 400 × 4 mm, rough-textured surface.',
+    artist: artists.malvar,
     note: atCost,
     price: 13,
     stock: 14,
@@ -29,7 +38,8 @@ export const items = [
     id: 'biboo-deskmat',
     image: '/assets/store/biboo-deskmat.webp',
     name: 'biboo deskmat',
-    description: '900 × 400 × 4 mm, smooth-textured surface. art by reo.',
+    description: '900 × 400 × 4 mm, smooth-textured surface.',
+    artist: artists.reo,
     note: atCost,
     price: 10,
     stock: 3,
@@ -39,7 +49,8 @@ export const items = [
     id: 'riona-deskmat',
     image: '/assets/store/riona-deskmat.webp',
     name: 'riona deskmat',
-    description: '900 × 400 × 4 mm, smooth-textured surface. art by malvar.',
+    description: '900 × 400 × 4 mm, smooth-textured surface.',
+    artist: artists.malvar,
     note: atCost,
     price: 10,
     stock: 2,
@@ -49,7 +60,8 @@ export const items = [
     id: 'shiori-deskmat',
     image: '/assets/store/shiori-deskmat.webp',
     name: 'shiori deskmat',
-    description: '900 × 400 × 4 mm, smooth-textured surface. art by vsentong.',
+    description: '900 × 400 × 4 mm, smooth-textured surface.',
+    artist: artists.vsentong,
     note: atCost,
     price: 10,
     stock: 1,
@@ -59,7 +71,8 @@ export const items = [
     id: 'azki-deskmat',
     image: '/assets/store/azki-deskmat.webp',
     name: 'azki deskmat',
-    description: '900 × 400 × 4 mm, smooth-textured surface. art by leemook chan.',
+    description: '900 × 400 × 4 mm, smooth-textured surface.',
+    artist: artists.leemook,
     note: atCost,
     price: 10,
     stock: 2,
@@ -69,7 +82,8 @@ export const items = [
     id: 'summer-ayame-deskmat',
     image: '/assets/store/summer-ayame-deskmat.webp',
     name: 'summer ayame deskmat',
-    description: '900 × 400 × 4 mm, smooth-textured surface. art by malvar.',
+    description: '900 × 400 × 4 mm, smooth-textured surface.',
+    artist: artists.malvar,
     note: atCost,
     price: 10,
     stock: 2,

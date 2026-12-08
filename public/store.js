@@ -48,6 +48,22 @@ function progress(item) {
   return null;
 }
 
+function artistLink(artist) {
+  const link = el('a', 'store-artist-link', artist.name);
+  link.href = artist.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.append(el('span', null, ' ↗'));
+  link.lastChild.setAttribute('aria-hidden', 'true');
+  return link;
+}
+
+function artistLine(artist, className = 'store-artist') {
+  const line = el('p', className, 'art by ');
+  line.append(artistLink(artist));
+  return line;
+}
+
 function card(item) {
   const article = el('article', 'store-item');
   const media = el('div', 'store-media');
@@ -75,6 +91,7 @@ function card(item) {
   heading.append(el('h2', null, item.name), price);
   body.append(heading);
   if (item.description) body.append(el('p', 'store-description', item.description));
+  if (item.artist) body.append(artistLine(item.artist));
   if (item.note) body.append(el('p', 'store-note', item.note));
   const bar = progress(item);
   if (bar) body.append(bar);
@@ -165,7 +182,9 @@ function openViewer(item, opener) {
   const img = viewer.querySelector('img');
   img.src = item.image;
   img.alt = item.name;
-  viewer.querySelector('figcaption').textContent = item.description ? `${item.name} — ${item.description}` : item.name;
+  const caption = viewer.querySelector('figcaption');
+  caption.textContent = item.description ? `${item.name} — ${item.description}` : item.name;
+  if (item.artist) caption.append(' ', artistLine(item.artist, 'store-artist store-artist--inline'));
   viewer.showModal();
 }
 
