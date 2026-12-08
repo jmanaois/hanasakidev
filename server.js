@@ -2,7 +2,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const port = Number(process.env.PORT || 5173);
-const publicFiles = new Set(['index.html', 'styles.css', 'app.js', 'favicon.svg', 'projects.js', 'project-page.js', 'navigation.js', 'theme.js', 'photo-data.js', 'photography.js', 'photography.html', 'projects/koto.html', 'projects/projectjim.html', 'projects/grembot.html', 'projects/holowish.html', '404.html', 'robots.txt', 'sitemap.xml', 'resume.pdf']);
+const publicFiles = new Set(['index.html', 'styles.css', 'app.js', 'favicon.svg', 'projects.js', 'project-page.js', 'navigation.js', 'theme.js', 'photo-data.js', 'photography.js', 'photography.html', 'projects/koto.html', 'projects/projectjim.html', 'projects/grembot.html', 'projects/holowish.html', '404.html', 'robots.txt', 'sitemap.xml', 'resume.pdf', 'store.html', 'store.js', 'store-admin.html', 'store-admin.js']);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.jpeg': 'image/jpeg', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8', '.pdf': 'application/pdf', '.mp4': 'video/mp4' };
 const assetExtensions = new Set(['.gif', '.jpeg', '.jpg', '.png', '.svg', '.webp', '.mp4']);
 const publicRoot = path.resolve(__dirname, 'public');
@@ -13,6 +13,7 @@ http.createServer((req, res) => {
   catch { res.writeHead(400); res.end('Bad request'); return; }
   let filename = pathname === '/' ? 'index.html' : pathname.slice(1);
   if (filename === 'photography' || filename === 'photography/') filename = 'photography.html';
+  if (/^(store|store-admin)\/?$/.test(filename)) filename = filename.replace(/\/$/, '') + '.html';
   if (/^projects\/(koto|projectjim|grembot|holowish)\/?$/.test(filename)) filename = filename.replace(/\/$/, '') + '.html';
   if (/^blog\/[a-z0-9-]+\/?$/.test(filename)) filename = filename.replace(/\/$/, '') + '.html';
   const isPost = /^blog\/[a-z0-9-]+\.html$/.test(filename);

@@ -24,6 +24,22 @@ Google Fonts require internet access. System font fallbacks are provided. Dialog
 
 Project pages use standard links, so browser back, bookmarks, and direct visits work. On phones, the menu is collapsible, gear details start closed, and the photo viewer fills the screen. Desktop keeps the navigation and gear details visible. All project pages retain a sticky return link.
 
+## Store
+
+`/store` lists items for sale. Visitors send a request (name, email, quantity, option, region) instead of paying. You follow up by email to collect payment. Requests are stored in a Cloudflare D1 database by a small Worker (`store/worker.js`). It handles only `/api/*`; everything else is still served as static files.
+
+- Edit items in `store/items.js`: name, price, optional image (put files in `public/assets/store/`), group-buy `target`, `stock` limit, `options`, `closes` date, and `status` (`open`, `closed`, or `hidden`). Don't rename an item's `id` once it has requests.
+- `/store-admin` lists requests, per-item totals, status (pending → contacted → paid → shipped, or cancelled), and a CSV export. It asks for the `ADMIN_TOKEN` secret. Cancelled requests stop counting toward goals and stock.
+- Spam protection: a hidden honeypot field, a limit of 10 requests a minute per visitor, and one active request per email per item.
+- Local testing: put `ADMIN_TOKEN=<any long random string>` in `.dev.vars` (git-ignored), then run `npm run dev:store` and open http://localhost:8787/store. Data lives in `.wrangler/` locally. `npm run dev` still works for the rest of the site, but the store needs the Worker.
+
+One-time Cloudflare setup:
+
+1. `npx wrangler login`
+2. `npx wrangler d1 create hanasaki-store`, then copy the `database_id` it prints into `wrangler.jsonc`.
+3. `npx wrangler d1 migrations apply hanasaki-store --remote`
+4. `npx wrangler secret put ADMIN_TOKEN` and paste a long random string (for example from `openssl rand -hex 24`). Keep it in your password manager.
+
 ## Deploy
 
 Deployed to Cloudflare Workers static assets: `wrangler.jsonc` publishes only the `public/` directory, so every push to `main` redeploys. No build command is required. The local preview server (`npm run dev`) binds only to localhost and serves files from `public/`.

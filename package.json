@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "check": "node --check public/app.js && node --check public/photo-data.js && node --check public/photography.js && node --check public/navigation.js && node --check public/projects.js && node --check public/project-page.js && node --check server.js"
+    "dev:store": "npx wrangler d1 migrations apply hanasaki-store --local && npx wrangler dev",
+    "check": "node --check public/app.js && node --check public/photo-data.js && node --check public/photography.js && node --check public/navigation.js && node --check public/projects.js && node --check public/project-page.js && node --check server.js && node --check public/store.js && node --check public/store-admin.js && node --check store/worker.js && node --check store/items.js"
   }
 }

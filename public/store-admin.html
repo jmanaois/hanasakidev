@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f8f7f4">
+  <title>store requests — hanasaki</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css"><script src="/theme.js"></script>
+  <script type="module" src="/store-admin.js"></script>
+</head>
+<body class="gallery-page">
+  <a class="skip" href="#main">skip to content</a>
+  <header class="project-page-header"><a class="project-back" href="/store">← back to store</a><a class="project-home" href="/" aria-label="hanasaki home"><span lang="ja">花咲</span> hanasaki</a></header>
+  <main id="main" class="gallery-article">
+    <p class="eyebrow">store / admin</p>
+    <h1>store <em>requests.</em></h1>
+    <form id="admin-login" class="store-form admin-login">
+      <label>admin token<input name="token" type="password" autocomplete="current-password" required></label>
+      <button class="contact-button" type="submit">sign in</button>
+      <p class="store-form-message is-error" id="login-message" role="status"></p>
+    </form>
+    <section id="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <div class="photo-collections" role="group" aria-label="filter by item" id="admin-filters"></div>
+        <div class="admin-actions">
+          <button class="contact-button" type="button" id="admin-export">export csv</button>
+          <button class="admin-signout" type="button" id="admin-signout">sign out</button>
+        </div>
+      </div>
+      <dl class="admin-summary" id="admin-summary"></dl>
+      <div class="admin-table-wrap">
+        <table class="admin-table">
+          <thead><tr><th>date</th><th>item</th><th>qty</th><th>name</th><th>email</th><th>region</th><th>note</th><th>status</th></tr></thead>
+          <tbody id="admin-rows"></tbody>
+        </table>
+      </div>
+      <p class="store-meta" id="admin-count" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>

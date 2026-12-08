@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="things julian manaois is selling — request an item and he'll follow up by email.">
+  <meta name="theme-color" content="#f8f7f4">
+  <link rel="canonical" href="https://hanasaki.dev/store">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="hanasaki">
+  <meta property="og:title" content="store — hanasaki">
+  <meta property="og:description" content="things julian manaois is selling — request an item and he'll follow up by email.">
+  <meta property="og:url" content="https://hanasaki.dev/store">
+  <title>store — hanasaki</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/styles.css"><script src="/theme.js"></script>
+  <script type="module" src="/store.js"></script>
+</head>
+<body class="gallery-page">
+  <a class="skip" href="#main">skip to content</a>
+  <header class="project-page-header"><a class="project-back" href="/">← back to home</a><a class="project-home" href="/" aria-label="hanasaki home"><span lang="ja">花咲</span> hanasaki</a></header>
+  <main id="main" class="gallery-article">
+    <p class="eyebrow">for sale / store</p>
+    <h1>small <em>batches.</em></h1>
+    <p class="gallery-intro">requesting an item isn't buying it. i'll email you to confirm and arrange payment and shipping. no card details are taken here.</p>
+    <div class="store-grid" id="store-items" aria-live="polite"><p class="store-status">loading items…</p></div>
+  </main>
+  <footer><span>© <span id="year">2026</span> julian manaois</span><a href="/">back to home ↑</a></footer>
+  <dialog class="store-dialog" aria-labelledby="request-title">
+    <button class="close-dialog" type="button" aria-label="close request form">close ×</button>
+    <form id="request-form" class="store-form" novalidate>
+      <p class="eyebrow">request</p>
+      <h2 id="request-title"></h2>
+      <p class="store-form-price" id="request-price"></p>
+      <input type="hidden" name="itemId">
+      <label class="store-option-field">option<select name="option" required></select></label>
+      <label>quantity<input name="quantity" type="number" min="1" value="1" required inputmode="numeric"></label>
+      <label>name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label>email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label>where you are<select name="region" required></select></label>
+      <label><span>note <span class="store-optional">(optional)</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>
+      <label class="store-honeypot" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="store-privacy">your name and email are only used to contact you about this request.</p>
+      <p class="store-form-message" id="request-message" role="status"></p>
+      <button class="contact-button store-submit" type="submit">send request</button>
+    </form>
+  </dialog>
+</body>
+</html>

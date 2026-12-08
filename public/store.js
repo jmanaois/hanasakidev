@@ -1,0 +1,147 @@
+// Store page: lists items from /api/items and sends requests to /api/requests (store/worker.js).
+const grid = document.querySelector('#store-items');
+const dialog = document.querySelector('.store-dialog');
+const form = document.querySelector('#request-form');
+const message = document.querySelector('#request-message');
+const submit = form.querySelector('.store-submit');
+let catalog = [];
+let previousFocus = null;
+
+const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function progress(item) {
+  if (item.target) {
+    const wrap = el('div', 'store-progress');
+    const bar = el('div', 'store-bar');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', String(item.target));
+    bar.setAttribute('aria-valuenow', String(item.units));
+    bar.setAttribute('aria-label', `${item.units} of ${item.target} requested`);
+    const fill = el('span');
+    fill.style.width = `${Math.min(100, (item.units / item.target) * 100)}%`;
+    bar.append(fill);
+    const label = item.units >= item.target ? `${item.units} requested · goal reached` : `${item.units} / ${item.target} requested`;
+    wrap.append(bar, el('p', 'store-meta', label));
+    return wrap;
+  }
+  if (item.stock != null) return el('p', 'store-meta', item.remaining ? `${item.remaining} of ${item.stock} left` : 'all requested');
+  return null;
+}
+
+function card(item) {
+  const article = el('article', 'store-item');
+  const media = el('div', 'store-media');
+  if (item.image) {
+    const img = el('img');
+    img.src = item.image;
+    img.alt = item.name;
+    img.loading = 'lazy';
+    media.append(img);
+  } else {
+    const img = el('img', 'store-placeholder');
+    img.src = '/assets/blossom.svg';
+    img.alt = '';
+    media.append(img);
+  }
+  const body = el('div', 'store-body');
+  const heading = el('div', 'store-heading');
+  heading.append(el('h2', null, item.name), el('p', 'store-price', money.format(item.price)));
+  body.append(heading);
+  if (item.description) body.append(el('p', 'store-description', item.description));
+  const bar = progress(item);
+  if (bar) body.append(bar);
+  if (item.closes) body.append(el('p', 'store-meta', `${item.open ? 'requests close' : 'closed'} ${day.format(new Date(`${item.closes}T00:00:00Z`))}`));
+  const button = el('button', 'contact-button store-request', item.open ? 'request' : 'closed');
+  button.type = 'button';
+  button.disabled = !item.open;
+  button.addEventListener('click', () => openForm(item, button));
+  body.append(button);
+  article.append(media, body);
+  return article;
+}
+
+function fillSelect(select, values, placeholder) {
+  select.replaceChildren(new Option(placeholder, '', true, true), ...values.map(value => new Option(value, value)));
+  select.options[0].disabled = true;
+  select.value = '';
+}
+
+function openForm(item, opener) {
+  previousFocus = opener;
+  form.reset();
+  message.textContent = '';
+  message.classList.remove('is-error');
+  form.hidden = false;
+  form.itemId.value = item.id;
+  form.querySelector('#request-title').textContent = item.name;
+  form.querySelector('#request-price').textContent = `${money.format(item.price)} each`;
+  const max = Math.max(1, Math.min(item.maxPerOrder, item.remaining ?? Infinity));
+  form.quantity.max = String(max);
+  form.quantity.closest('label').hidden = max === 1;
+  const optionField = form.querySelector('.store-option-field');
+  optionField.hidden = !item.options.length;
+  form.option.required = item.options.length > 0;
+  if (item.options.length) fillSelect(form.option, item.options, 'choose one');
+  submit.disabled = false;
+  submit.textContent = 'send request';
+  dialog.showModal();
+  dialog.scrollTop = 0;
+}
+
+function showMessage(text, isError) {
+  message.textContent = text;
+  message.classList.toggle('is-error', isError);
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!form.reportValidity()) return;
+  const data = Object.fromEntries(new FormData(form));
+  data.quantity = Number(data.quantity || 1);
+  submit.disabled = true;
+  submit.textContent = 'sending…';
+  showMessage('', false);
+  try {
+    const response = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'something went wrong. please try again.');
+    showMessage("request sent — thank you! i'll email you to confirm.", false);
+    submit.textContent = 'sent';
+    load();
+  } catch (error) {
+    showMessage(error.message === 'Failed to fetch' ? "couldn't reach the server. please try again." : error.message, true);
+    submit.disabled = false;
+    submit.textContent = 'send request';
+  }
+});
+
+async function load() {
+  try {
+    const response = await fetch('/api/items');
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    catalog = data.items;
+    if (!form.region.options.length) fillSelect(form.region, data.regions, 'choose one');
+    grid.replaceChildren(...(catalog.length ? catalog.map(card) : [el('p', 'store-status', 'nothing for sale right now. check back soon.')]));
+  } catch {
+    grid.replaceChildren(el('p', 'store-status', "the store couldn't load right now. please try again later."));
+  }
+}
+
+document.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  const bounds = dialog.getBoundingClientRect();
+  if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) dialog.close();
+});
+dialog.addEventListener('close', () => previousFocus?.focus());
+document.querySelector('#year').textContent = new Date().getFullYear();
+load();
