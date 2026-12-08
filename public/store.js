@@ -134,7 +134,7 @@ form.addEventListener('submit', async event => {
     const response = await fetch('/api/requests', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'something went wrong. please try again.');
-    showMessage("request sent — thank you! i'll email you to confirm.", false);
+    showMessage("request sent — thank you! i'll contact you to confirm.", false);
     submit.textContent = 'sent';
     load();
   } catch (error) {
