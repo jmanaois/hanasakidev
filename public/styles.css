@@ -456,6 +456,8 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 .store-heading h2 { font-size: 17px; font-weight: 550; margin: 0; }
 .store-price { margin: 0; font-size: 15px; color: var(--accent); white-space: nowrap; }
 .store-description { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.store-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; border-left: 2px solid var(--line); padding-left: 10px; }
+.store-price span { color: var(--muted); font-size: 12px; }
 .store-meta { margin: 0; color: var(--muted); font-size: 12px; }
 .store-progress { display: grid; gap: 7px; }
 .store-bar { height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden; }

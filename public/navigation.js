@@ -25,8 +25,8 @@ navigation.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (!link) return;
   closeMenu();
-  if (mobileNavigation.matches) {
-    const section = document.querySelector(link.getAttribute('href'));
+  if (mobileNavigation.matches && link.hash && link.pathname === location.pathname) {
+    const section = document.querySelector(link.hash);
     section.setAttribute('tabindex', '-1');
     section.focus({ preventScroll: true });
   }
@@ -39,7 +39,7 @@ mobileNavigation.addEventListener('change', setResponsiveDetails);
 setResponsiveDetails();
 
 const links = [...navigation.querySelectorAll('a')];
-const sections = links.map(link => document.querySelector(link.getAttribute('href')));
+const sections = links.filter(link => link.getAttribute('href').startsWith('#')).map(link => document.querySelector(link.hash)).filter(Boolean);
 let pending = false;
 function updateCurrentSection() {
   pending = false;

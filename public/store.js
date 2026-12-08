@@ -54,9 +54,12 @@ function card(item) {
   }
   const body = el('div', 'store-body');
   const heading = el('div', 'store-heading');
-  heading.append(el('h2', null, item.name), el('p', 'store-price', money.format(item.price)));
+  const price = el('p', 'store-price', money.format(item.price));
+  price.append(el('span', null, ' + shipping'));
+  heading.append(el('h2', null, item.name), price);
   body.append(heading);
   if (item.description) body.append(el('p', 'store-description', item.description));
+  if (item.note) body.append(el('p', 'store-note', item.note));
   const bar = progress(item);
   if (bar) body.append(bar);
   if (item.closes) body.append(el('p', 'store-meta', `${item.open ? 'requests close' : 'closed'} ${day.format(new Date(`${item.closes}T00:00:00Z`))}`));
@@ -83,7 +86,7 @@ function openForm(item, opener) {
   form.hidden = false;
   form.itemId.value = item.id;
   form.querySelector('#request-title').textContent = item.name;
-  form.querySelector('#request-price').textContent = `${money.format(item.price)} each`;
+  form.querySelector('#request-price').textContent = `${money.format(item.price)} each + shipping`;
   const max = Math.max(1, Math.min(item.maxPerOrder, item.remaining ?? Infinity));
   form.quantity.max = String(max);
   form.quantity.closest('label').hidden = max === 1;

@@ -34,7 +34,7 @@ async function listItems(env) {
     items: items.filter(item => item.status !== 'hidden').map(item => {
       const { units, open, remaining } = itemState(item, tally[item.id]);
       return {
-        id: item.id, name: item.name, description: item.description, price: item.price,
+        id: item.id, name: item.name, description: item.description, note: item.note ?? null, price: item.price,
         image: item.image ?? null, target: item.target ?? null, stock: item.stock ?? null,
         maxPerOrder: item.maxPerOrder ?? 5, options: item.options ?? [], closes: item.closes ?? null,
         units, remaining, open,
