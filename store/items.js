@@ -43,6 +43,15 @@ export const items = [
     status: 'open',
   },
   {
+    id: 'shiori-deskmat',
+    name: 'shiori deskmat',
+    description: '900 × 400 × 4 mm, smooth-textured surface. art by vsentong.',
+    note: atCost,
+    price: 10,
+    stock: 2,
+    status: 'open',
+  },
+  {
     id: 'azki-deskmat',
     name: 'azki deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface. art by leemook chan.',
