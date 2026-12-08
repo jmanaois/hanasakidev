@@ -17,6 +17,7 @@ const atCost = "sold at cost: these are extra mats from a production run, and th
 export const items = [
   {
     id: 'autofister-deskmat',
+    image: '/assets/store/autofister-deskmat.webp',
     name: 'autofister deskmat',
     description: '900 × 400 × 4 mm, rough-textured surface. art by malvar.',
     note: atCost,
@@ -26,6 +27,7 @@ export const items = [
   },
   {
     id: 'biboo-deskmat',
+    image: '/assets/store/biboo-deskmat.webp',
     name: 'biboo deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface. art by reo.',
     note: atCost,
@@ -35,6 +37,7 @@ export const items = [
   },
   {
     id: 'riona-deskmat',
+    image: '/assets/store/riona-deskmat.webp',
     name: 'riona deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface. art by malvar.',
     note: atCost,
@@ -44,15 +47,17 @@ export const items = [
   },
   {
     id: 'shiori-deskmat',
+    image: '/assets/store/shiori-deskmat.webp',
     name: 'shiori deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface. art by vsentong.',
     note: atCost,
     price: 10,
-    stock: 2,
+    stock: 1,
     status: 'open',
   },
   {
     id: 'azki-deskmat',
+    image: '/assets/store/azki-deskmat.webp',
     name: 'azki deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface. art by leemook chan.',
     note: atCost,
@@ -62,6 +67,7 @@ export const items = [
   },
   {
     id: 'summer-ayame-deskmat',
+    image: '/assets/store/summer-ayame-deskmat.webp',
     name: 'summer ayame deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface. art by malvar.',
     note: atCost,

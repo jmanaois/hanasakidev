@@ -448,7 +448,7 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 .store-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; }
 .store-status { color: var(--muted); font-size: 14px; grid-column: 1 / -1; }
 .store-item { display: flex; flex-direction: column; min-width: 0; }
-.store-media { aspect-ratio: 4 / 3; background: var(--soft); border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.store-media { aspect-ratio: 9 / 4; background: var(--soft); border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .store-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .store-media .store-placeholder { width: 34%; height: auto; opacity: .5; }
 .store-body { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; flex: 1; }
