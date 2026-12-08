@@ -6,6 +6,17 @@ const message = document.querySelector('#request-message');
 const submit = form.querySelector('.store-submit');
 let catalog = [];
 let previousFocus = null;
+const handleField = form.querySelector('.store-handle-field');
+const handleLabels = { discord: 'discord username', twitter: 'twitter / x handle', instagram: 'instagram handle' };
+
+function updateHandleField() {
+  const method = form.contactMethod.value;
+  const needsHandle = method in handleLabels;
+  handleField.hidden = !needsHandle;
+  form.contactHandle.required = needsHandle;
+  if (needsHandle) document.querySelector('#handle-label').textContent = handleLabels[method];
+}
+form.contactMethod.addEventListener('change', updateHandleField);
 
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
@@ -85,6 +96,7 @@ function openForm(item, opener) {
   message.classList.remove('is-error');
   form.hidden = false;
   form.itemId.value = item.id;
+  updateHandleField();
   form.querySelector('#request-title').textContent = item.name;
   form.querySelector('#request-price').textContent = `${money.format(item.price)} each + shipping`;
   const max = Math.max(1, Math.min(item.maxPerOrder, item.remaining ?? Infinity));

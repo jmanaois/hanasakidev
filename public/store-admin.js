@@ -30,6 +30,22 @@ function cell(text, className) {
   return td;
 }
 
+const profileUrls = { twitter: handle => `https://x.com/${encodeURIComponent(handle)}`, instagram: handle => `https://www.instagram.com/${encodeURIComponent(handle)}/` };
+
+function contactCell(request) {
+  const td = document.createElement('td');
+  td.className = 'admin-keep-case';
+  const method = request.contact_method || 'email';
+  if (method === 'email' || !request.contact_handle) { td.textContent = method; return td; }
+  td.append(`${method}: `);
+  const url = profileUrls[method]?.(request.contact_handle);
+  if (url) {
+    const link = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer', textContent: request.contact_handle });
+    td.append(link);
+  } else td.append(request.contact_handle);
+  return td;
+}
+
 const itemName = id => data.items.find(item => item.id === id)?.name ?? id;
 const visible = () => data.requests.filter(request => filter === 'all' || request.item_id === filter);
 
@@ -80,6 +96,7 @@ function render() {
       cell(String(request.quantity)),
       cell(request.name, 'admin-keep-case'),
       email,
+      contactCell(request),
       cell(request.region),
       cell(request.note, 'admin-keep-case admin-note'),
       status,
@@ -117,8 +134,8 @@ const csvField = value => {
 };
 
 document.querySelector('#admin-export').addEventListener('click', () => {
-  const header = ['id', 'created_at', 'item', 'option', 'quantity', 'name', 'email', 'region', 'note', 'status'];
-  const lines = visible().map(request => [request.id, request.created_at, itemName(request.item_id), request.option, request.quantity, request.name, request.email, request.region, request.note, request.status].map(csvField).join(','));
+  const header = ['id', 'created_at', 'item', 'option', 'quantity', 'name', 'email', 'contact_method', 'contact_handle', 'region', 'note', 'status'];
+  const lines = visible().map(request => [request.id, request.created_at, itemName(request.item_id), request.option, request.quantity, request.name, request.email, request.contact_method, request.contact_handle, request.region, request.note, request.status].map(csvField).join(','));
   const url = URL.createObjectURL(new Blob([[header.join(','), ...lines].join('\n')], { type: 'text/csv' }));
   const link = Object.assign(document.createElement('a'), { href: url, download: `store-requests-${new Date().toISOString().slice(0, 10)}.csv` });
   link.click();

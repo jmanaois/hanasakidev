@@ -4,6 +4,7 @@ import { items, regions } from './items.js';
 
 const STATUSES = ['pending', 'contacted', 'paid', 'shipped', 'cancelled'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const CONTACT_METHODS = ['email', 'discord', 'twitter', 'instagram'];
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -64,11 +65,15 @@ async function createRequest(request, env) {
   const region = clean(body.region, 40);
   const option = clean(body.option, 80);
   const note = clean(body.note, 500);
+  const contactMethod = clean(body.contactMethod, 20);
+  const contactHandle = clean(body.contactHandle, 100).replace(/^@+/, '');
   const quantity = Number(body.quantity);
   const maxPerOrder = item.maxPerOrder ?? 5;
 
   if (!name) return json({ error: 'please add your name.' }, 400);
   if (!EMAIL.test(email)) return json({ error: 'please add a valid email address.' }, 400);
+  if (!CONTACT_METHODS.includes(contactMethod)) return json({ error: 'please choose how to contact you.' }, 400);
+  if (contactMethod !== 'email' && !contactHandle) return json({ error: `please add your ${contactMethod} username.` }, 400);
   if (!regions.includes(region)) return json({ error: 'please choose where you are.' }, 400);
   if (item.options?.length && !item.options.includes(option)) return json({ error: 'please choose an option.' }, 400);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > maxPerOrder) {
@@ -88,8 +93,8 @@ async function createRequest(request, env) {
   if (existing) return json({ error: 'you already have a request for this item. email me if you want to change it.' }, 409);
 
   await env.DB.prepare(
-    'INSERT INTO requests (item_id, option, quantity, name, email, region, note) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  ).bind(item.id, option || null, quantity, name, email, region, note || null).run();
+    'INSERT INTO requests (item_id, option, quantity, name, email, contact_method, contact_handle, region, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+  ).bind(item.id, option || null, quantity, name, email, contactMethod, contactMethod === 'email' ? null : contactHandle, region, note || null).run();
   return json({ ok: true }, 201);
 }
 

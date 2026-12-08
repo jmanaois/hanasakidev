@@ -37,10 +37,12 @@
       <label>quantity<input name="quantity" type="number" min="1" value="1" required inputmode="numeric"></label>
       <label>name<input name="name" autocomplete="name" maxlength="80" required></label>
       <label>email<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <label>preferred contact<select name="contactMethod" required><option value="" disabled selected>choose one</option><option value="email">email</option><option value="discord">discord</option><option value="twitter">twitter / x</option><option value="instagram">instagram</option></select></label>
+      <label class="store-handle-field" hidden><span id="handle-label">username</span><input name="contactHandle" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
       <label>where you are<select name="region" required></select></label>
       <label><span>note <span class="store-optional">(optional)</span></span><textarea name="note" rows="3" maxlength="500"></textarea></label>
       <label class="store-honeypot" aria-hidden="true">website<input name="website" tabindex="-1" autocomplete="off"></label>
-      <p class="store-privacy">your name and email are only used to contact you about this request.</p>
+      <p class="store-privacy">your contact details are only used to reach you about this request.</p>
       <p class="store-form-message" id="request-message" role="status"></p>
       <button class="contact-button store-submit" type="submit">send request</button>
     </form>
