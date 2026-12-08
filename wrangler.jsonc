@@ -13,7 +13,7 @@
     {
       "binding": "DB",
       "database_name": "hanasaki-store",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "3993881d-02f3-4981-801a-58ea6ee561c0",
       "migrations_dir": "migrations"
     }
   ],
