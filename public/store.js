@@ -93,14 +93,17 @@ function card(item) {
   if (item.description) body.append(el('p', 'store-description', item.description));
   if (item.artist) body.append(artistLine(item.artist));
   if (item.note) body.append(el('p', 'store-note', item.note));
+  // Stock, closing date and button stay together at the bottom so the spacing matches on every card.
+  const footer = el('div', 'store-footer');
   const bar = progress(item);
-  if (bar) body.append(bar);
-  if (item.closes) body.append(el('p', 'store-meta', `${item.open ? 'requests close' : 'closed'} ${day.format(new Date(`${item.closes}T00:00:00Z`))}`));
+  if (bar) footer.append(bar);
+  if (item.closes) footer.append(el('p', 'store-meta', `${item.open ? 'requests close' : 'closed'} ${day.format(new Date(`${item.closes}T00:00:00Z`))}`));
   const button = el('button', 'contact-button store-request', item.open ? 'request' : 'closed');
   button.type = 'button';
   button.disabled = !item.open;
   button.addEventListener('click', () => openForm(item, button));
-  body.append(button);
+  footer.append(button);
+  body.append(footer);
   article.append(media, body);
   return article;
 }
