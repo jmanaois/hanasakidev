@@ -42,7 +42,7 @@ export const items = [
     artist: artists.reo,
     note: atCost,
     price: 10,
-    stock: 3,
+    stock: 4,
     status: 'open',
   },
   {
@@ -64,7 +64,7 @@ export const items = [
     artist: artists.vsentong,
     note: atCost,
     price: 10,
-    stock: 1,
+    stock: 2,
     status: 'open',
   },
   {
