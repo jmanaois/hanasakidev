@@ -65,7 +65,7 @@ function artistLine(artist, className = 'store-artist') {
 }
 
 function card(item) {
-  const article = el('article', 'store-item');
+  const article = el('article', item.open ? 'store-item' : 'store-item is-closed');
   const media = el('div', 'store-media');
   if (item.image) {
     const button = el('button', 'store-media-button');
@@ -88,7 +88,7 @@ function card(item) {
   const heading = el('div', 'store-heading');
   const price = el('p', 'store-price', money.format(item.price));
   price.append(el('span', null, ' + shipping'));
-  heading.append(el('h2', null, item.name), price);
+  heading.append(el('h3', null, item.name), price);
   body.append(heading);
   if (item.description) body.append(el('p', 'store-description', item.description));
   if (item.artist) body.append(artistLine(item.artist));
@@ -106,6 +106,20 @@ function card(item) {
   body.append(footer);
   article.append(media, body);
   return article;
+}
+
+// One titled block of cards: open orders first, then closed ones (sold out, past their date, or marked closed).
+function section(id, title, items, emptyText) {
+  const wrap = el('section', 'store-section');
+  wrap.setAttribute('aria-labelledby', id);
+  const heading = el('div', 'section-heading');
+  const h2 = el('h2', null, title);
+  h2.id = id;
+  heading.append(h2, el('span', 'meta', `${items.length} ${items.length === 1 ? 'item' : 'items'}`));
+  const list = el('div', 'store-grid');
+  list.append(...(items.length ? items.map(card) : [el('p', 'store-status', emptyText)]));
+  wrap.append(heading, list);
+  return wrap;
 }
 
 function fillSelect(select, values, placeholder) {
@@ -171,7 +185,15 @@ async function load() {
     const data = await response.json();
     catalog = data.items;
     if (!form.region.options.length) fillSelect(form.region, data.regions, 'choose one');
-    grid.replaceChildren(...(catalog.length ? catalog.map(card) : [el('p', 'store-status', 'nothing for sale right now. check back soon.')]));
+    if (!catalog.length) {
+      grid.replaceChildren(el('p', 'store-status', 'nothing for sale right now. check back soon.'));
+      return;
+    }
+    const open = catalog.filter(item => item.open);
+    const closed = catalog.filter(item => !item.open);
+    const sections = [section('open-orders', 'open group orders', open, 'no group orders are open right now. check back soon.')];
+    if (closed.length) sections.push(section('closed-orders', 'closed group orders', closed));
+    grid.replaceChildren(...sections);
   } catch {
     grid.replaceChildren(el('p', 'store-status', "the store couldn't load right now. please try again later."));
   }

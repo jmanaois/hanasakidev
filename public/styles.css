@@ -445,6 +445,9 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 @media (max-width: 600px) { .koto-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 10px; } .koto-gallery :is(img, video) { border-radius: 12px; } }
 
 /* Store: item cards, group-buy progress, and the request form (store.html, store-admin.html) */
+.store-section { padding: 31px 0 56px; }
+.store-section:last-child { padding-bottom: 0; }
+.store-item.is-closed .store-media img { filter: grayscale(.7); opacity: .75; }
 .store-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 20px; }
 .store-status { color: var(--muted); font-size: 14px; grid-column: 1 / -1; }
 .store-item { display: flex; flex-direction: column; min-width: 0; }
@@ -453,7 +456,7 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 .store-media .store-placeholder { width: 34%; height: auto; opacity: .5; }
 .store-body { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; flex: 1; }
 .store-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
-.store-heading h2 { font-size: 17px; font-weight: 550; margin: 0; }
+.store-heading h3 { font-size: 17px; font-weight: 550; margin: 0; }
 .store-price { margin: 0; font-size: 15px; color: var(--accent); white-space: nowrap; }
 .store-description { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .store-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.6; border-left: 2px solid var(--line); padding-left: 10px; }
