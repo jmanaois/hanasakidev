@@ -65,8 +65,10 @@ function artistLine(artist, className = 'store-artist') {
 }
 
 // "en route" items aren't with me yet; "on hand" ones are ready to ship.
-const stageLabel = item => item.stage === 'en-route' ? (item.eta ? `en route · arrives ${item.eta}` : 'en route') : item.stage === 'on-hand' ? 'on hand' : null;
-const stageDetail = item => item.stage === 'en-route'
+// Once every unit is requested, "out of stock" replaces whatever stage was set.
+const stageOf = item => item.stock != null && item.remaining === 0 ? 'out-of-stock' : item.stage;
+const stageLabel = item => stageOf(item) === 'out-of-stock' ? 'out of stock' : item.stage === 'en-route' ? (item.eta ? `en route · arrives ${item.eta}` : 'en route') : item.stage === 'on-hand' ? 'on hand' : null;
+const stageDetail = item => stageOf(item) === 'out-of-stock' ? 'every unit of this item has been requested.' : item.stage === 'en-route'
   ? `this item is en route to me${item.eta ? ` and should arrive in ${item.eta}` : ''}. i'll ship it once it does.`
   : item.stage === 'on-hand' ? "this item is on hand and ready to ship." : null;
 
@@ -91,7 +93,7 @@ function card(item) {
     media.append(img);
   }
   if (stageLabel(item)) {
-    const badge = el('span', `store-stage store-stage--${item.stage}`, stageLabel(item));
+    const badge = el('span', `store-stage store-stage--${stageOf(item)}`, stageLabel(item));
     badge.title = stageDetail(item);
     media.append(badge);
   }
