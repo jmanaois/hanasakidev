@@ -36,7 +36,7 @@ async function listItems(env) {
       const { units, open, remaining } = itemState(item, tally[item.id]);
       return {
         id: item.id, name: item.name, description: item.description, artist: item.artist ?? null, note: item.note ?? null, price: item.price,
-        image: item.image ?? null, target: item.target ?? null, stock: item.stock ?? null,
+        image: item.image ?? null, stage: item.stage ?? null, eta: item.eta ?? null, target: item.target ?? null, stock: item.stock ?? null,
         maxPerOrder: item.maxPerOrder ?? 5, options: item.options ?? [], closes: item.closes ?? null,
         units, remaining, open,
       };

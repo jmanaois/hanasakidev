@@ -64,6 +64,12 @@ function artistLine(artist, className = 'store-artist') {
   return line;
 }
 
+// "en route" items aren't with me yet; "on hand" ones are ready to ship.
+const stageLabel = item => item.stage === 'en-route' ? (item.eta ? `en route · arrives ${item.eta}` : 'en route') : item.stage === 'on-hand' ? 'on hand' : null;
+const stageDetail = item => item.stage === 'en-route'
+  ? `this item is en route to me${item.eta ? ` and should arrive in ${item.eta}` : ''}. i'll ship it once it does.`
+  : item.stage === 'on-hand' ? "this item is on hand and ready to ship." : null;
+
 function card(item) {
   const article = el('article', item.open ? 'store-item' : 'store-item is-closed');
   const media = el('div', 'store-media');
@@ -83,6 +89,11 @@ function card(item) {
     img.src = '/assets/blossom.svg';
     img.alt = '';
     media.append(img);
+  }
+  if (stageLabel(item)) {
+    const badge = el('span', `store-stage store-stage--${item.stage}`, stageLabel(item));
+    badge.title = stageDetail(item);
+    media.append(badge);
   }
   const body = el('div', 'store-body');
   const heading = el('div', 'store-heading');
@@ -181,6 +192,9 @@ function openForm(item, opener) {
   updateHandleField();
   form.querySelector('#request-title').textContent = item.name;
   form.querySelector('#request-price').textContent = `${money.format(item.price)} each + shipping`;
+  const stage = form.querySelector('#request-stage');
+  stage.textContent = stageDetail(item) ?? '';
+  stage.hidden = !stage.textContent;
   const max = Math.max(1, Math.min(item.maxPerOrder, item.remaining ?? Infinity));
   form.quantity.max = String(max);
   form.quantity.closest('label').hidden = max === 1;

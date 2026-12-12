@@ -10,6 +10,8 @@
 // maxPerOrder: most units one request can ask for (default 5)
 // options:     optional variants (color, size, …); the buyer must pick one
 // closes:      optional last day to request, YYYY-MM-DD (Pacific time, end of day)
+// stage:       optional 'en-route' (not with me yet) | 'on-hand' (ready to ship); shown as a label
+// eta:         optional arrival for en-route items, e.g. 'january'; shown as "en route · arrives january"
 // status:      'open' | 'closed' | 'hidden'
 
 const artists = {
@@ -27,11 +29,13 @@ export const items = [
     id: 'autofister-deskmat',
     image: '/assets/store/autofister-deskmat.webp',
     name: 'autofister deskmat',
-    description: '900 × 400 × 4 mm, rough-textured surface. these mats are due to arrive to me sometime in january, and fulfillment will start afterward.',
+    description: '900 × 400 × 4 mm, rough-textured surface.',
     artist: artists.malvar,
     note: atCost,
     price: 13,
     stock: 13,
+    stage: 'en-route',
+    eta: 'january',
     status: 'open',
   },
   {
@@ -43,6 +47,7 @@ export const items = [
     note: atCost,
     price: 10,
     stock: 4,
+    stage: 'on-hand',
     status: 'open',
   },
   {
@@ -54,6 +59,7 @@ export const items = [
     note: atCost,
     price: 10,
     stock: 2,
+    stage: 'on-hand',
     status: 'open',
   },
   {
@@ -65,6 +71,7 @@ export const items = [
     note: atCost,
     price: 10,
     stock: 2,
+    stage: 'on-hand',
     status: 'open',
   },
   {
@@ -76,6 +83,7 @@ export const items = [
     note: atCost,
     price: 10,
     stock: 2,
+    stage: 'on-hand',
     status: 'open',
   },
   {
@@ -87,6 +95,7 @@ export const items = [
     note: atCost,
     price: 10,
     stock: 2,
+    stage: 'on-hand',
     status: 'open',
   },
 ];
