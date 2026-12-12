@@ -520,7 +520,8 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 
 /* Store image hover zoom + full-size viewer */
 .store-media-button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
-.store-media-button img { transition: transform .35s cubic-bezier(.22,.8,.28,1); }
+.store-media-button img { transition: transform .35s cubic-bezier(.22,.8,.28,1), filter .35s ease, opacity .35s ease; }
+.store-item.is-closed .store-media-button:is(:hover, :focus-visible) img { filter: none; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .store-media-button:is(:hover, :focus-visible) img { transform: scale(1.05); }
 }
