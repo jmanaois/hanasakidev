@@ -448,10 +448,10 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 .store-section { padding: 31px 0 56px; }
 .store-section:last-child { padding-bottom: 0; }
 .store-collapse > summary { cursor: pointer; list-style: none; margin-bottom: 0; }
+.store-collapse-body > .store-grid { padding-top: 31px; }
 .store-collapse > summary::-webkit-details-marker { display: none; }
 .store-collapse > summary:hover h2 { color: var(--accent); }
 .store-collapse > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
-.store-collapse[open] > summary { margin-bottom: 31px; }
 .store-toggle::before { content: ' · show ↓'; }
 .store-collapse[open] .store-toggle::before { content: ' · hide ↑'; }
 .store-item.is-closed .store-media img { filter: grayscale(.7); opacity: .75; }

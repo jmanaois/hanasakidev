@@ -27,7 +27,7 @@ export const items = [
     id: 'autofister-deskmat',
     image: '/assets/store/autofister-deskmat.webp',
     name: 'autofister deskmat',
-    description: '900 × 400 × 4 mm, rough-textured surface.',
+    description: '900 × 400 × 4 mm, rough-textured surface. these mats are due to arrive to me sometime in january, and fulfillment will start afterward.',
     artist: artists.malvar,
     note: atCost,
     price: 13,

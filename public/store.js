@@ -128,12 +128,41 @@ function section(id, title, items, emptyText, collapsible = false) {
     const details = el('details', 'store-collapse');
     details.open = closedExpanded;
     details.addEventListener('toggle', () => { closedExpanded = details.open; });
-    details.append(heading, list);
+    const body = el('div', 'store-collapse-body');
+    body.append(list);
+    details.append(heading, body);
+    animateCollapse(details, heading, body);
     wrap.append(details);
   } else {
     wrap.append(heading, list);
   }
   return wrap;
+}
+
+// Slide a <details> open and shut instead of letting it snap. Clicking again mid-slide reverses from where it is.
+function animateCollapse(details, summary, body) {
+  let animation = null;
+  let expanded = details.open;
+  summary.addEventListener('click', event => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    event.preventDefault();
+    const from = animation ? body.getBoundingClientRect().height : (details.open ? body.offsetHeight : 0);
+    animation?.cancel();
+    expanded = !expanded;
+    if (expanded) details.open = true;
+    const full = body.scrollHeight;
+    const to = expanded ? full : 0;
+    body.style.overflow = 'hidden';
+    animation = body.animate(
+      [{ height: `${from}px`, opacity: full ? from / full : 0 }, { height: `${to}px`, opacity: expanded ? 1 : 0 }],
+      { duration: 420, easing: 'cubic-bezier(.22, .61, .36, 1)' },
+    );
+    animation.onfinish = () => {
+      animation = null;
+      body.style.overflow = '';
+      if (!expanded) details.open = false;
+    };
+  });
 }
 
 function fillSelect(select, values, placeholder) {
