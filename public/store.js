@@ -108,17 +108,31 @@ function card(item) {
   return article;
 }
 
+// Closed orders start folded away; remember if the visitor opens them so a reload after a request keeps it.
+let closedExpanded = false;
+
 // One titled block of cards: open orders first, then closed ones (sold out, past their date, or marked closed).
-function section(id, title, items, emptyText) {
+// A collapsible section puts its heading in a <details> summary so it can be shown or hidden.
+function section(id, title, items, emptyText, collapsible = false) {
   const wrap = el('section', 'store-section');
   wrap.setAttribute('aria-labelledby', id);
-  const heading = el('div', 'section-heading');
+  const heading = el(collapsible ? 'summary' : 'div', 'section-heading');
   const h2 = el('h2', null, title);
   h2.id = id;
-  heading.append(h2, el('span', 'meta', `${items.length} ${items.length === 1 ? 'item' : 'items'}`));
+  const meta = el('span', 'meta', `${items.length} ${items.length === 1 ? 'item' : 'items'}`);
+  if (collapsible) meta.append(el('span', 'store-toggle'));
+  heading.append(h2, meta);
   const list = el('div', 'store-grid');
   list.append(...(items.length ? items.map(card) : [el('p', 'store-status', emptyText)]));
-  wrap.append(heading, list);
+  if (collapsible) {
+    const details = el('details', 'store-collapse');
+    details.open = closedExpanded;
+    details.addEventListener('toggle', () => { closedExpanded = details.open; });
+    details.append(heading, list);
+    wrap.append(details);
+  } else {
+    wrap.append(heading, list);
+  }
   return wrap;
 }
 
@@ -192,7 +206,7 @@ async function load() {
     const open = catalog.filter(item => item.open);
     const closed = catalog.filter(item => !item.open);
     const sections = [section('open-orders', 'open group orders', open, 'no group orders are open right now. check back soon.')];
-    if (closed.length) sections.push(section('closed-orders', 'closed group orders', closed));
+    if (closed.length) sections.push(section('closed-orders', 'closed group orders', closed, '', true));
     grid.replaceChildren(...sections);
   } catch {
     grid.replaceChildren(el('p', 'store-status', "the store couldn't load right now. please try again later."));
