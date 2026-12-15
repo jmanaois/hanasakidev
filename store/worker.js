@@ -1,6 +1,7 @@
 // Cloudflare Worker for the store. Static files are served from public/ by the assets
 // binding; only /api/* runs this code (see run_worker_first in wrangler.jsonc).
 import { items, regions } from './items.js';
+import { notifyNewRequest } from './notify.js';
 
 const STATUSES = ['pending', 'contacted', 'paid', 'shipped', 'cancelled'];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -46,7 +47,7 @@ async function listItems(env) {
 
 const clean = (value, max) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 
-async function createRequest(request, env) {
+async function createRequest(request, env, ctx) {
   if (env.REQUEST_LIMITER) {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const { success } = await env.REQUEST_LIMITER.limit({ key: ip });
@@ -95,6 +96,10 @@ async function createRequest(request, env) {
   await env.DB.prepare(
     'INSERT INTO requests (item_id, option, quantity, name, email, contact_method, contact_handle, region, note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
   ).bind(item.id, option || null, quantity, name, email, contactMethod, contactMethod === 'email' ? null : contactHandle, region, note || null).run();
+  // Email the owner in the background; a failed email never fails the request.
+  const remaining = state.remaining != null ? state.remaining - quantity : null;
+  ctx.waitUntil(notifyNewRequest(env, item, { option, quantity, name, email, contactMethod, contactHandle, region, note, remaining })
+    .catch(error => console.error('request notification failed', error)));
   return json({ ok: true }, 201);
 }
 
@@ -122,11 +127,11 @@ async function updateRequest(request, env, id) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === '/api/items' && request.method === 'GET') return await listItems(env);
-      if (pathname === '/api/requests' && request.method === 'POST') return await createRequest(request, env);
+      if (pathname === '/api/requests' && request.method === 'POST') return await createRequest(request, env, ctx);
       if (pathname.startsWith('/api/admin/')) {
         if (!(await authorized(request, env))) return json({ error: 'not authorized.' }, 401);
         if (pathname === '/api/admin/requests' && request.method === 'GET') return await listRequests(env);

@@ -17,6 +17,11 @@
       "migrations_dir": "migrations"
     }
   ],
+  // New store requests are emailed to NOTIFY_TO (a verified Email Routing destination).
+  "send_email": [
+    { "name": "NOTIFY_EMAIL", "destination_address": "hanasaki.exe@gmail.com" }
+  ],
+  "vars": { "NOTIFY_TO": "hanasaki.exe@gmail.com" },
   "ratelimits": [
     { "name": "REQUEST_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }
   ]
