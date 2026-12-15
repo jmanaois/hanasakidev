@@ -543,3 +543,6 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 .store-artist-link:hover { color: var(--accent-strong); }
 .store-request::before { content: none; display: none; }
 .store-request { justify-content: center; text-align: center; min-width: 120px; }
+
+/* Store header without the back link: brand on the left, theme toggle on the right */
+.store-header > .project-home { margin-right: auto; }
