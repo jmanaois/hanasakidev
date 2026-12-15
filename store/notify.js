@@ -3,7 +3,7 @@
 import { EmailMessage } from 'cloudflare:email';
 
 const FROM = 'store@hanasaki.dev';
-const FROM_NAME = 'hanasaki store';
+const FROM_NAME = 'hanasaki';
 const ADMIN_URL = 'https://hanasaki.dev/store-admin';
 
 const encoder = new TextEncoder();
