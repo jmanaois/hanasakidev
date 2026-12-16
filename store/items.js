@@ -33,7 +33,7 @@ export const items = [
     artist: artists.malvar,
     note: atCost,
     price: 13,
-    stock: 13,
+    stock: 30,
     stage: 'en-route',
     eta: 'january',
     status: 'open',
