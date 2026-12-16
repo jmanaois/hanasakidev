@@ -24,9 +24,11 @@ async function counts(db) {
 
 function itemState(item, tally, now = Date.now()) {
   const units = tally?.units ?? 0;
+  // `reserved` counts units already claimed outside the site; they come off stock like requests do.
+  const taken = units + (item.reserved ?? 0);
   let open = item.status === 'open' && now <= closesAt(item);
-  if (item.stock != null && units >= item.stock) open = false;
-  return { units, open, remaining: item.stock != null ? Math.max(0, item.stock - units) : null };
+  if (item.stock != null && taken >= item.stock) open = false;
+  return { units, open, remaining: item.stock != null ? Math.max(0, item.stock - taken) : null };
 }
 
 async function listItems(env) {

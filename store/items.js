@@ -34,6 +34,7 @@ export const items = [
     note: atCost,
     price: 13,
     stock: 30,
+    reserved: 17, // claimed outside the site; leaves 13 to request here
     stage: 'en-route',
     eta: 'january',
     status: 'open',
