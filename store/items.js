@@ -3,7 +3,7 @@
 // id:          stable slug; requests are stored against it, so don't rename once live
 // price:       display price in USD (whole dollars or cents, e.g. 45 or 12.5)
 // image:       optional path under public/, e.g. /assets/store/my-item.webp
-// photos:      optional [{ file, alt }] shown after the image in the full-size viewer; each file needs
+// photos:      optional [{ file, alt }] shown after the image, on the card and in the full-size viewer; each file needs
 //              public/assets/store/photos/<file>.webp and a small copy in photos/thumbs/ (same name)
 // artist:      optional { name, url }; shown as a linked "art by …" line
 // note:        optional smaller text under the description

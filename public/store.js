@@ -84,19 +84,33 @@ function card(item) {
   if (item.image) {
     const button = el('button', 'store-media-button');
     button.type = 'button';
-    const total = imagesOf(item).length;
-    button.setAttribute('aria-label', total > 1 ? `view ${total} images of ${item.name}` : `view ${item.name} full size`);
     const img = el('img');
-    img.src = item.image;
-    img.alt = item.name;
     img.loading = 'lazy';
     button.append(img);
-    button.addEventListener('click', () => openViewer(item, button));
+    const images = imagesOf(item);
+    let current = 0;
+    const show = index => {
+      current = (index + images.length) % images.length;
+      img.src = images[current].src;
+      img.alt = images[current].alt;
+      button.setAttribute('aria-label', images.length > 1 ? `view ${item.name} full size, image ${current + 1} of ${images.length}` : `view ${item.name} full size`);
+    };
+    show(0);
+    button.addEventListener('click', () => openViewer(item, button, current));
     media.append(button);
-    if (total > 1) {
-      const tag = el('span', 'store-image-count', `${total} images`);
-      tag.setAttribute('aria-hidden', 'true');
-      media.append(tag);
+    if (images.length > 1) {
+      // Fetch the neighbouring images once someone reaches for the arrows, so changing feels instant.
+      const preload = () => { for (const step of [-1, 1]) new Image().src = images[(current + step + images.length) % images.length].src; };
+      for (const [step, name, arrow] of [[-1, 'previous', '←'], [1, 'next', '→']]) {
+        const control = el('button', `store-arrow store-arrow--${name}`);
+        control.type = 'button';
+        control.setAttribute('aria-label', `${name} image of ${item.name}`);
+        control.append(el('span', null, arrow));
+        control.addEventListener('pointerenter', preload);
+        control.addEventListener('focus', preload);
+        control.addEventListener('click', () => { show(current + step); preload(); });
+        media.append(control);
+      }
     }
   } else {
     const img = el('img', 'store-placeholder');
@@ -284,7 +298,7 @@ function showImage(index) {
   [...viewerThumbs.children].forEach((thumb, i) => thumb.setAttribute('aria-pressed', String(i === viewerIndex)));
 }
 
-function openViewer(item, opener) {
+function openViewer(item, opener, index = 0) {
   viewerOpener = opener;
   viewerImages = imagesOf(item);
   const multiple = viewerImages.length > 1;
@@ -301,7 +315,7 @@ function openViewer(item, opener) {
     button.addEventListener('click', () => showImage(index));
     return button;
   }));
-  showImage(0);
+  showImage(index);
   const caption = viewer.querySelector('figcaption');
   caption.textContent = item.description ? `${item.name} — ${item.description}` : item.name;
   if (item.artist) caption.append(' ', artistLine(item.artist, 'store-artist store-artist--inline'));
