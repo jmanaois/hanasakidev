@@ -3,6 +3,8 @@
 // id:          stable slug; requests are stored against it, so don't rename once live
 // price:       display price in USD (whole dollars or cents, e.g. 45 or 12.5)
 // image:       optional path under public/, e.g. /assets/store/my-item.webp
+// photos:      optional [{ file, alt }] shown after the image in the full-size viewer; each file needs
+//              public/assets/store/photos/<file>.webp and a small copy in photos/thumbs/ (same name)
 // artist:      optional { name, url }; shown as a linked "art by …" line
 // note:        optional smaller text under the description
 // target:      group-buy goal in total units; omit for a plain "request to buy" item
@@ -28,6 +30,12 @@ export const items = [
   {
     id: 'autofister-deskmat',
     image: '/assets/store/autofister-deskmat.webp',
+    photos: [
+      { file: 'autofister-1', alt: 'autofister deskmat laid out on a desk below a monitor shelf' },
+      { file: 'autofister-2', alt: 'close-up of the artwork and stitched edge on the autofister deskmat' },
+      { file: 'autofister-3', alt: 'autofister deskmat from above with a blue and white keyboard on it' },
+      { file: 'autofister-4', alt: 'corner of a blue and white keyboard resting on the autofister deskmat' },
+    ],
     name: 'autofister deskmat',
     description: '900 × 400 × 4 mm, rough-textured surface.',
     artist: artists.malvar,
@@ -42,6 +50,9 @@ export const items = [
   {
     id: 'biboo-deskmat',
     image: '/assets/store/biboo-deskmat.webp',
+    photos: [
+      { file: 'biboo-1', alt: 'biboo deskmat laid out on a white desk' },
+    ],
     name: 'biboo deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface.',
     artist: artists.reo,
@@ -66,6 +77,9 @@ export const items = [
   {
     id: 'shiori-deskmat',
     image: '/assets/store/shiori-deskmat.webp',
+    photos: [
+      { file: 'shiori-1', alt: 'shiori deskmat laid out on a white desk' },
+    ],
     name: 'shiori deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface.',
     artist: artists.vsentong,
@@ -90,6 +104,9 @@ export const items = [
   {
     id: 'summer-ayame-deskmat',
     image: '/assets/store/summer-ayame-deskmat.webp',
+    photos: [
+      { file: 'summer-ayame-1', alt: 'summer ayame deskmat laid out on a white desk' },
+    ],
     name: 'summer ayame deskmat',
     description: '900 × 400 × 4 mm, smooth-textured surface.',
     artist: artists.malvar,

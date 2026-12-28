@@ -534,6 +534,16 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 .store-viewer { width: min(1200px, calc(100% - 32px)); }
 .store-viewer figure { margin: 0; }
 .store-viewer img { display: block; width: 100%; height: auto; max-height: 75vh; object-fit: contain; margin: 16px 0 12px; border-radius: 6px; }
+/* With several images, a fixed 3:2 frame keeps the thumbnails still while switching */
+.store-viewer.has-thumbs figure > img { aspect-ratio: 3 / 2; max-height: 62vh; background: var(--soft); }
+.store-viewer-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.store-viewer-thumbs[hidden] { display: none; }
+.store-viewer-thumbs button { width: 84px; height: 56px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--soft); opacity: .6; transition: opacity .2s ease; }
+.store-viewer-thumbs button:is(:hover, [aria-pressed="true"]) { opacity: 1; }
+.store-viewer-thumbs button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+.store-viewer-thumbs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.store-viewer-thumbs img { height: 100%; max-height: none; margin: 0; object-fit: cover; border-radius: 0; }
+.store-image-count { position: absolute; right: 10px; bottom: 10px; z-index: 1; pointer-events: none; padding: 4px 10px; border-radius: 999px; font-size: 11px; letter-spacing: .2px; line-height: 1.4; color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(6px); }
 .store-viewer figcaption { font-size: 13px; color: var(--muted); line-height: 1.6; }
 
 /* Store artist credit */

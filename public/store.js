@@ -72,13 +72,20 @@ const stageDetail = item => stageOf(item) === 'out-of-stock' ? 'every unit of th
   ? `this item is en route to me${item.eta ? ` and should arrive in ${item.eta}` : ''}. i'll ship it once it does.`
   : item.stage === 'on-hand' ? "this item is on hand and ready to ship." : null;
 
+// The artwork first, then any photos of the real mat.
+const imagesOf = item => [
+  { src: item.image, thumb: item.image, alt: `${item.name} artwork` },
+  ...(item.photos ?? []).map(({ file, alt }) => ({ src: `/assets/store/photos/${file}.webp`, thumb: `/assets/store/photos/thumbs/${file}.webp`, alt })),
+];
+
 function card(item) {
   const article = el('article', item.open ? 'store-item' : 'store-item is-closed');
   const media = el('div', 'store-media');
   if (item.image) {
     const button = el('button', 'store-media-button');
     button.type = 'button';
-    button.setAttribute('aria-label', `view ${item.name} full size`);
+    const total = imagesOf(item).length;
+    button.setAttribute('aria-label', total > 1 ? `view ${total} images of ${item.name}` : `view ${item.name} full size`);
     const img = el('img');
     img.src = item.image;
     img.alt = item.name;
@@ -86,6 +93,11 @@ function card(item) {
     button.append(img);
     button.addEventListener('click', () => openViewer(item, button));
     media.append(button);
+    if (total > 1) {
+      const tag = el('span', 'store-image-count', `${total} images`);
+      tag.setAttribute('aria-hidden', 'true');
+      media.append(tag);
+    }
   } else {
     const img = el('img', 'store-placeholder');
     img.src = '/assets/blossom.svg';
@@ -259,18 +271,51 @@ async function load() {
 }
 
 const viewer = document.querySelector('.store-viewer');
+const viewerImage = viewer.querySelector('img');
+const viewerThumbs = viewer.querySelector('.store-viewer-thumbs');
 let viewerOpener = null;
+let viewerImages = [];
+let viewerIndex = 0;
+
+function showImage(index) {
+  viewerIndex = (index + viewerImages.length) % viewerImages.length;
+  viewerImage.src = viewerImages[viewerIndex].src;
+  viewerImage.alt = viewerImages[viewerIndex].alt;
+  [...viewerThumbs.children].forEach((thumb, i) => thumb.setAttribute('aria-pressed', String(i === viewerIndex)));
+}
 
 function openViewer(item, opener) {
   viewerOpener = opener;
-  const img = viewer.querySelector('img');
-  img.src = item.image;
-  img.alt = item.name;
+  viewerImages = imagesOf(item);
+  const multiple = viewerImages.length > 1;
+  viewer.classList.toggle('has-thumbs', multiple);
+  viewerThumbs.hidden = !multiple;
+  viewerThumbs.replaceChildren(...(multiple ? viewerImages : []).map(({ thumb, alt }, index) => {
+    const button = el('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `show ${alt}`);
+    const img = el('img');
+    img.src = thumb;
+    img.alt = '';
+    button.append(img);
+    button.addEventListener('click', () => showImage(index));
+    return button;
+  }));
+  showImage(0);
   const caption = viewer.querySelector('figcaption');
   caption.textContent = item.description ? `${item.name} — ${item.description}` : item.name;
   if (item.artist) caption.append(' ', artistLine(item.artist, 'store-artist store-artist--inline'));
   viewer.showModal();
 }
+
+viewer.addEventListener('keydown', event => {
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!step || viewerImages.length < 2) return;
+  event.preventDefault();
+  showImage(viewerIndex + step);
+  // Keep focus with the selection when a thumbnail is focused.
+  if (viewerThumbs.contains(document.activeElement)) viewerThumbs.children[viewerIndex].focus();
+});
 
 for (const [modal, onClose] of [[dialog, () => previousFocus?.focus()], [viewer, () => viewerOpener?.focus()]]) {
   modal.querySelector('.close-dialog').addEventListener('click', () => modal.close());
