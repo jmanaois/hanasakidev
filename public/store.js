@@ -78,37 +78,93 @@ const imagesOf = item => [
   ...(item.photos ?? []).map(({ file, alt }) => ({ src: `/assets/store/photos/${file}.webp`, thumb: `/assets/store/photos/thumbs/${file}.webp`, alt })),
 ];
 
+// Slides a card's images sideways. The position is a spring that chases the target, so extra clicks mid-slide
+// carry the motion on instead of restarting it. It counts past the ends, which makes looping seamless.
+function slider(slides) {
+  const stiffness = 13; // higher is quicker; at 13 a slide takes about half a second
+  const at = index => slides[((index % slides.length) + slides.length) % slides.length];
+  let position = 0;
+  let target = 0;
+  let velocity = 0;
+  let last = 0;
+  let moving = false;
+
+  function draw() {
+    const left = Math.floor(position);
+    const offset = position - left;
+    for (const img of slides) {
+      const x = img === at(left) ? -offset : offset && img === at(left + 1) ? 1 - offset : null;
+      img.style.visibility = x === null ? 'hidden' : 'visible';
+      img.style.transform = x ? `translate3d(${x * 100}%, 0, 0)` : 'none';
+    }
+  }
+
+  // Critically damped spring, solved exactly so it looks the same at any refresh rate.
+  function tick(now) {
+    const dt = Math.min(.05, Math.max(0, now - last) / 1000);
+    last = now;
+    const distance = position - target;
+    const drift = velocity + stiffness * distance;
+    const decay = Math.exp(-stiffness * dt);
+    position = target + (distance + drift * dt) * decay;
+    velocity = (velocity - stiffness * drift * dt) * decay;
+    if (Math.abs(position - target) < .0005 && Math.abs(velocity) < .01) {
+      position = target;
+      velocity = 0;
+      moving = false;
+    }
+    draw();
+    if (moving) requestAnimationFrame(tick);
+  }
+
+  draw();
+  return async step => {
+    target += step;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { position = target; velocity = 0; draw(); return; }
+    // Have the image decoded before it moves, but don't leave a click hanging on a slow connection.
+    await Promise.race([at(target).decode().catch(() => {}), new Promise(done => setTimeout(done, 300))]);
+    if (moving || position === target) return;
+    moving = true;
+    last = performance.now();
+    requestAnimationFrame(tick);
+  };
+}
+
 function card(item) {
   const article = el('article', item.open ? 'store-item' : 'store-item is-closed');
   const media = el('div', 'store-media');
   if (item.image) {
     const button = el('button', 'store-media-button');
     button.type = 'button';
-    const img = el('img');
-    img.loading = 'lazy';
-    button.append(img);
     const images = imagesOf(item);
+    // Stacked slides: the browser loads them (at card size) as the card nears the screen, ready before anyone clicks.
+    const slides = images.map(({ thumb, alt }) => {
+      const img = el('img', 'store-slide');
+      img.loading = 'lazy';
+      img.src = thumb;
+      img.alt = alt;
+      return img;
+    });
+    const track = el('span', 'store-slides');
+    track.append(...slides);
+    button.append(track);
     let current = 0;
-    const show = index => {
-      current = (index + images.length) % images.length;
-      img.src = images[current].src;
-      img.alt = images[current].alt;
-      button.setAttribute('aria-label', images.length > 1 ? `view ${item.name} full size, image ${current + 1} of ${images.length}` : `view ${item.name} full size`);
-    };
-    show(0);
+    const label = () => button.setAttribute('aria-label', images.length > 1 ? `view ${item.name} full size, image ${current + 1} of ${images.length}` : `view ${item.name} full size`);
+    label();
     button.addEventListener('click', () => openViewer(item, button, current));
     media.append(button);
     if (images.length > 1) {
-      // Fetch the neighbouring images once someone reaches for the arrows, so changing feels instant.
-      const preload = () => { for (const step of [-1, 1]) new Image().src = images[(current + step + images.length) % images.length].src; };
+      const slide = slider(slides);
       for (const [step, name, arrow] of [[-1, 'previous', '←'], [1, 'next', '→']]) {
         const control = el('button', `store-arrow store-arrow--${name}`);
         control.type = 'button';
         control.setAttribute('aria-label', `${name} image of ${item.name}`);
         control.append(el('span', null, arrow));
-        control.addEventListener('pointerenter', preload);
-        control.addEventListener('focus', preload);
-        control.addEventListener('click', () => { show(current + step); preload(); });
+        control.addEventListener('click', () => {
+          current = (current + step + images.length) % images.length;
+          label();
+          slide(step);
+        });
         media.append(control);
       }
     }

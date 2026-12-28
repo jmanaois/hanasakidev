@@ -524,11 +524,14 @@ header > .wordmark, header > .project-back { margin-right: auto; }
 #admin-count { margin-top: 14px; }
 
 /* Store image hover zoom + full-size viewer */
-.store-media-button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
-.store-media-button img { transition: transform .35s cubic-bezier(.22,.8,.28,1), filter .35s ease, opacity .35s ease; }
+.store-media-button { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; overflow: hidden; }
+.store-media-button img { transition: filter .35s ease, opacity .35s ease; }
+/* The hover zoom sits on the wrapper so it never fights the slide movement, which is set on the images (store.js) */
+.store-slides { display: block; position: absolute; inset: 0; transition: transform .35s cubic-bezier(.22,.8,.28,1); }
+.store-slide { position: absolute; inset: 0; }
 .store-item.is-closed .store-media-button:is(:hover, :focus-visible) img { filter: none; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .store-media-button:is(:hover, :focus-visible) img { transform: scale(1.05); }
+  .store-media-button:is(:hover, :focus-visible) .store-slides { transform: scale(1.05); }
 }
 .store-media-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .store-viewer { width: min(1200px, calc(100% - 32px)); }
